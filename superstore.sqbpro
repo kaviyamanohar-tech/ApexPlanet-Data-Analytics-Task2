@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="superstore.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="2588"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="0" parent="0"/><expanded_item id="1" parent="0"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="HighSales" custom_title="0" dock_id="1" table="4,9:mainHighSales"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000011300ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">-- ========================================
+-- Task 2: SQL for Data Extraction
+-- ========================================
+
+-- ========================================
+-- Basic SQL Queries
+-- ========================================
+
+-- 1. SELECT
+SELECT *FROM Superstore;
+
+-- 2. WHERE
+SELECT *FROM Superstore
+WHERE Segment='Consumer';
+
+-- 3. ORDER BY
+SELECT *FROM Superstore
+ORDER BY Sales DESC;
+
+-- 4. LIMIT
+SELECT *FROM Superstore
+LIMIT 5;
+
+-- 5. GROUP BY
+SELECT Category, SUM(Sales) AS Total_Sales
+FROM Superstore
+GROUP BY Category;
+
+-- 6. HAVING
+SELECT Category, SUM(Sales) AS Total_Sales
+FROM Superstore
+GROUP BY Category
+HAVING SUM(Sales) &gt; 500000;
+
+-- 7. JOIN
+CREATE TABLE Region_Manager ( 
+	Region TEXT,
+	Manager TEXT);
+INSERT INTO Region_Manager (Region,Manager) VALUES
+('East','Alice'),
+('West','Bob'),
+('Central','Charlie'),
+('South','David');
+SELECT *FROM Region_Manager;
+
+SELECT Superstore.Region, Superstore.Sales, Region_Manager.Manager
+FROM Superstore
+INNER JOIN Region_Manager
+ON Superstore.Region=Region_Manager.Region;
+
+-- ========================================
+-- Advanced SQL Queries
+-- ========================================
+
+-- 8. Subquery
+SELECT *FROM Superstore
+WHERE Sales&gt;
+( 
+	SELECT AVG(Sales)
+	FROM Superstore region
+);
+
+-- 9. CTE
+WITH CategorySales AS
+(
+	SELECT Category, SUM(Sales) AS TotalSales
+	FROM Superstore
+	GROUP BY Category
+)
+SELECT *FROM CategorySales;
+
+-- 10. Window Function
+SELECT Category, Sales, ROW_NUMBER() OVER 
+(ORDER BY Sales DESC) AS RowNum
+FROM Superstore;
+
+SELECT Category, Sales, RANK() OVER 
+(ORDER BY Sales DESC) AS SalesRank
+FROM Superstore;
+
+SELECT &quot;Order Date&quot;, Sales, LAG(Sales) OVER 
+(ORDER BY &quot;Order Date&quot;) AS PreviousSales
+FROM Superstore;
+
+SELECT &quot;Order Date&quot;, Sales, LEAD(Sales) OVER 
+(ORDER BY &quot;Order Date&quot;) AS NextSales
+FROM Superstore;
+
+-- 11. View
+CREATE VIEW HighSales AS 
+SELECT *FROM Superstore
+WHERE Sales &gt; 1000;
+
+SELECT *FROM HighSales;
+
+-- ========================================
+-- Business SQL Queries
+-- ========================================
+
+-- Business Question 1: What is the total sales for each category?
+
+SELECT Category, SUM(Sales) AS Total_Sales
+FROM Superstore
+GROUP BY Category;
+
+-- Business Quesion 2: What are the top 5 products by sales?
+
+SELECT &quot;Product Name&quot;, SUM(Sales) AS Total_Sales
+FROM Superstore
+GROUP BY &quot;Product Name&quot;
+ORDER BY Total_Sales DESC
+LIMIT 5;
+
+-- Business Question 3: What is the total sales in each region?
+
+SELECT Region, SUM(Sales) AS Total_Sales
+FROM Superstore
+GROUP BY Region;
+
+-- Business Question 4: Which customer generated the highest sales?
+
+SELECT &quot;Customer Name&quot;, SUM(Sales) AS Total_Sales
+FROM Superstore
+GROUP BY &quot;Customer Name&quot;
+ORDER BY Total_Sales DESC
+LIMIT 10;
+
+-- Business Question 5: What is the total profit for each category?
+
+SELECT Category, SUM(Profit) AS Total_Profit
+FROM Superstore
+GROUP BY Category;
+
+-- Business Question 6: Which sub-categories have the highest profit?
+
+SELECT &quot;Sub-Category&quot;, SUM(Profit) AS Total_Profit
+FROM Superstore
+GROUP BY &quot;Sub-Category&quot;
+ORDER BY Total_Profit DESC;
+
+-- Business Question 7: What is the average discount for each category?
+
+SELECT Category, AVG(Discount) AS Average_Discount
+FROM Superstore
+GROUP BY Category;
+
+-- Business Question 8: How many orders were shipped using each ship mode?
+SELECT &quot;Ship Mode&quot;, COUNT(*) AS Total_Orders
+FROM Superstore
+GROUP BY &quot;Ship Mode&quot;;
+
+-- Business Question 9: Which states have the highest sales?
+
+SELECT State, SUM(Sales) AS Total_Sales
+FROM Superstore
+GROUP BY State
+ORDER BY Total_Sales DESC
+LIMIT 10;
+
+-- Business Question 10: What are the monthly sales?
+
+SELECT strftime('%Y-%m', &quot;Order Date&quot;) AS Month,
+       SUM(Sales) AS Total_Sales
+FROM Superstore
+GROUP BY Month
+ORDER BY Month;</sql><current_tab id="0"/></tab_sql></sqlb_project>
